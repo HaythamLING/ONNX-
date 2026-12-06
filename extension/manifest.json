@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "Stream Enhancer（本地模型画质增强）",
+  "version": "0.1.1",
+  "description": "把网页视频帧交给本机模型做降噪与增强，并提供画面噪声图与噪声 σ 读数。不处理音频。",
+  "minimum_chrome_version": "102",
+  "permissions": ["storage"],
+  "action": {
+    "default_title": "Stream Enhancer",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content.js"],
+      "all_frames": true,
+      "run_at": "document_idle"
+    }
+  ]
+}

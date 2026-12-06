@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments (root and server)
+.venv/
+venv/
+env/
+ENV/
+
+# Local secrets
+.stream_enhancer_token
+.env
+.env.*
+
+# Model weights
+# The deployed Real-ESRGAN model is small (4.8 MB) and can be committed.
+# Uncomment the next line if you prefer to ship it as a GitHub Release asset.
+# server/models/*.onnx
+
+# Logs
+*.log
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Local previews / QA artifacts
+.dsh-office-*/
+ui-preview/
+edge-profile*/

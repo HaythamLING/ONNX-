@@ -1,0 +1,7 @@
+numpy
+opencv-python-headless
+websockets>=13
+# onnxruntime 三选一, 不要同时安装:
+onnxruntime              # CPU
+# onnxruntime-gpu        # NVIDIA 显卡 (需要 CUDA/cuDNN)
+# onnxruntime-directml   # Windows 上的 AMD/Intel/NVIDIA 显卡

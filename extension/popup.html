@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
+<title>Stream Enhancer</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --surface: #ffffff; --text: #14171c; --muted: #5d6673;
+    --line: #dfe3e8; --accent: #0b6bcb; --accent-ink: #ffffff; --warn: #a14a00;
+    --ok: #1a7f37; --err: #c0392b; --dot-off: #9aa3af;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14171c; --surface: #1b1f26; --text: #e8ebef; --muted: #9aa3af;
+      --line: #2c323b; --accent: #5aa2f0; --accent-ink: #0b1220; --warn: #f0b36a;
+      --ok: #4ac26b; --err: #ff7b72; --dot-off: #6e7681;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; width: 320px; background: var(--bg); color: var(--text);
+    font: 13px/1.5 system-ui, "Segoe UI", "Yu Gothic UI", "Microsoft YaHei UI", sans-serif;
+  }
+  main { padding: 14px; display: grid; gap: 14px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  h1 { font-size: 15px; font-weight: 650; margin: 0; }
+  .ver { font-size: 11px; font-weight: 500; color: var(--muted); margin-left: 4px; }
+  .sub { color: var(--muted); font-size: 12px; margin: 0; }
+  .scope { margin-top: 2px; }
+  .switch { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; white-space: nowrap; }
+  .switch input {
+    appearance: none; width: 36px; height: 20px; border-radius: 10px; margin: 0;
+    background: var(--line); position: relative; cursor: pointer; transition: background .15s;
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,.12);
+  }
+  @media (prefers-color-scheme: dark) {
+    .switch input { box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
+  }
+  .switch input::after {
+    content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px;
+    border-radius: 50%; background: #fff; transition: transform .15s;
+  }
+  .switch input:checked { background: var(--accent); }
+  .switch input:checked::after { transform: translateX(16px); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .seg {
+    display: grid; grid-template-columns: repeat(3, 1fr); padding: 2px; gap: 2px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
+  }
+  .seg label { position: relative; }
+  .seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .seg span { display: block; text-align: center; padding: 5px 0; border-radius: 6px; }
+  .seg input:checked + span { background: var(--accent); color: var(--accent-ink); }
+  .seg input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .field { display: grid; gap: 4px; }
+  .row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .muted { color: var(--muted); }
+  .warn { color: var(--warn); }
+  input[type=range] { width: 100%; accent-color: var(--accent); margin: 0; }
+  select, input[type=text], input[type=password] {
+    width: 100%; padding: 5px 8px; color: var(--text); background: var(--surface);
+    border: 1px solid var(--line); border-radius: 6px; font: inherit;
+  }
+  .check { display: flex; gap: 8px; align-items: center; }
+  .check input:disabled + span { color: var(--muted); }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 0; }
+  dt { color: var(--muted); }
+  dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+  .dot {
+    display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px;
+    background: var(--dot-off); vertical-align: 1px;
+  }
+  .dot.ok { background: var(--ok); }
+  .dot.wait { background: var(--warn); }
+  .dot.err { background: var(--err); }
+  .dot.off { background: var(--dot-off); }
+  #msg { margin: 8px 0 0; color: var(--warn); }
+  #msg:empty { display: none; }
+  details summary { cursor: pointer; color: var(--muted); }
+  details .field { margin-top: 10px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>画质增强 <span class="ver">v0.1.1</span></h1>
+      <p class="sub">本地处理，默认不出本机</p>
+      <p class="sub scope">仅本页，刷新后需重开。</p>
+    </div>
+    <label class="switch" title="仅对当前标签页生效；刷新页面后需重新开启">
+      <span>启用本页</span>
+      <input id="on" type="checkbox" role="switch" aria-label="启用此标签页画质增强">
+    </label>
+  </header>
+
+  <div class="field">
+    <div class="seg" role="radiogroup" aria-label="显示内容">
+      <label><input type="radio" name="view" value="enhanced"><span>增强画面</span></label>
+      <label><input type="radio" name="view" value="noise"><span>画面噪声图</span></label>
+      <label><input type="radio" name="view" value="original"><span>原画</span></label>
+    </div>
+    <p class="sub">Alt+Z 对比原画，Alt+X 查看画面噪声图</p>
+  </div>
+
+  <div class="field">
+    <div class="row"><label for="denoise">降噪强度</label><span id="denoiseVal" class="muted">50%</span></div>
+    <input id="denoise" type="range" min="0" max="100" step="5" title="推荐 50%；过高会更平滑，也更容易糊/拖影">
+  </div>
+
+  <div class="field">
+    <label class="check"><input id="enhance" type="checkbox" disabled><span>用模型增强 / 超分</span></label>
+    <p id="enhanceNote" class="sub">连接服务后可用。</p>
+  </div>
+
+  <div class="field">
+    <label for="maxH">画面高度上限</label>
+    <select id="maxH" title="越高越清晰，越吃性能；1080p 配大倍率模型可能掉帧">
+      <option value="270">270p</option>
+      <option value="360">360p</option>
+      <option value="480">480p</option>
+      <option value="540">540p</option>
+      <option value="720">720p</option>
+      <option value="1080">1080p</option>
+    </select>
+  </div>
+
+  <section class="panel">
+    <dl>
+      <dt>状态</dt><dd><span id="dot" class="dot off"></span><span id="conn" aria-live="polite">–</span></dd>
+      <dt>延迟</dt><dd id="lat">–</dd>
+      <dt>服务端</dt><dd id="serverMs" title="服务端处理一帧的耗时">–</dd>
+      <dt>帧率</dt><dd id="fps">–</dd>
+      <dt>输出分辨率</dt><dd id="out">–</dd>
+      <dt>模型</dt><dd id="model">–</dd>
+      <dt title="对发给服务端那一帧的噪声标准差估计（0–255）">画面噪声 σ</dt><dd id="sigma">–</dd>
+    </dl>
+    <p id="msg" role="status" aria-live="polite"></p>
+  </section>
+
+  <details id="connDetails">
+    <summary>连接设置</summary>
+    <div class="field">
+      <label for="serverUrl">服务地址</label>
+      <input id="serverUrl" type="text" spellcheck="false" autocomplete="off">
+      <p id="privacyWarn" class="sub warn" hidden>画面将发送到非本机地址，不再保证不出本机。</p>
+    </div>
+    <div class="field">
+      <label for="token">令牌</label>
+      <input id="token" type="password" spellcheck="false" autocomplete="off" placeholder="粘贴服务启动时打印的令牌">
+      <p class="sub">服务启动时终端会打印；也可查看 ~/.stream_enhancer_token。</p>
+    </div>
+  </details>
+</main>
+<script src="popup.js"></script>
+</body>
+</html>
